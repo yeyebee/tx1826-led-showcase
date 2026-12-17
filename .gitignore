@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
+*.mp4
+*.exe
+*.bin
+*.elf
+*.map
+.env
+.env.*

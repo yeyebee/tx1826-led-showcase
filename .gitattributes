@@ -1,0 +1,12 @@
+* text=auto
+.gitattributes text eol=lf
+.gitignore text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.py text eol=lf
+*.svg text eol=lf
+*.csv text eol=lf
+docs/scope/ls9001-ch1.csv -text whitespace=cr-at-eol
+*.jpg binary
+*.gif binary
+*.png binary

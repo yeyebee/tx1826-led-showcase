@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>TX1826 · LED 패널 실험실</title>
+<style>
+:root{--ink:#102831;--muted:#526b72;--line:#d8e2e1;--green:#006f62;--mint:#6af5d6;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f1;color:var(--ink);font:15px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.025em}
+main{max-width:1192px;padding:28px 26px 22px;margin:auto}
+header,.row,.tools,.buttons,.group,.tabs,.stats,.lamp,.caption,.short,.presets{display:flex;align-items:center;gap:10px}
+header,.row,.caption,.stats{justify-content:space-between}
+header{margin:0 0 22px}h1,h2,h3,p{margin:0}h1{font-size:28px;line-height:1.32;letter-spacing:-1.35px}
+h1 span{color:var(--green)}h2{font-size:19px;letter-spacing:-.65px;line-height:1.45}h3{font-size:15px}
+h1+p{margin-top:4px}p,.muted{color:var(--muted);font-size:14px}
+.brand{display:flex;align-items:center;gap:15px}.logo{width:50px;height:50px;display:grid;place-items:center;border-radius:13px;background:#102830}
+.logo:before{content:"";display:block;width:30px;height:30px;background:radial-gradient(circle,var(--mint) 2.65px,transparent 3px) 0 0/10px 10px}
+button,select{font:inherit;font-weight:600;letter-spacing:-.03em;cursor:pointer;color:inherit;border:1px solid #cddad7;border-radius:9px;background:white;padding:8px 15px;min-height:40px;transition:background .12s,border-color .15s}
+button:hover,select:hover{background:#f1faf7;border-color:#6eaba1}button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #208bec;outline-offset:3px}
+button[aria-pressed=true],.primary{background:var(--green);border-color:var(--green);color:white}.primary:hover{background:#00574e}
+select{max-width:100%;font-size:14px}.mono,output,.tag,code{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+.top,.bottom{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:16px}
+section,details{background:white;border-radius:19px;border:1px solid var(--line);min-width:0;padding:23px 25px;box-shadow:0 3px 10px #183c3104}
+.dark{background:linear-gradient(150deg,#142f38,#08161e 77%);color:#f7fdfb;border-color:#0b222c;display:flex;flex-direction:column}
+.dark p,.dark .muted{color:#abbfc5}.tag{font-size:12px;font-weight:700;color:#98b6bf;letter-spacing:.1em}
+.lamp{font-size:13px;gap:8px;font-weight:600;color:#ccf7ea}.lamp i{display:block;width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 9px #5bfced9c}
+.lamp.off i{background:#73838c;box-shadow:none}
+.stage{position:relative;background:#041016;border:1px solid #2a444c;box-shadow:inset 0 0 12px #0008;border-radius:11px;padding:15px 12px;margin:20px 0 11px;overflow:hidden}
+canvas{width:100%;display:block;aspect-ratio:40/8}
+.caption{font-size:13px;color:#b4cad1}.caption strong{color:#e7f5fb;font-size:14px}
+.group{background:#eaf1ef;border-radius:9px;padding:3px;gap:0}
+.group button{min-height:31px;font-size:13px;border:none;background:transparent;padding:4px 11px;color:var(--muted);border-radius:7px}
+.group button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #0a392220;color:#00594d}
+.dark .group{background:#223942}.dark .group button{color:#c7d8dc}.dark .group button[aria-pressed=true]{color:#071d22;background:#c0fbed}
+.stats{gap:16px;border-top:1px solid #2a424a;padding:17px 0 2px;margin-top:auto}
+.stats>div{flex:1}.stats>div+div{border-left:1px solid #29414a;padding-left:19px}
+.stats span{font-size:13px;color:#a8bfc7;display:block}.stats b{display:block;font:700 25px/1.5 var(--mono);color:#fff;white-space:nowrap}
+.notes{padding:12px 0 17px;font-size:13px!important}
+.console{display:flex;flex-direction:column;gap:14px}.lcd{white-space:pre;background:#073959;box-shadow:inset 0 0 12px #00181e;border-radius:8px;padding:10px 15px;color:#9decff;font:bold 21px/1.28 var(--mono);letter-spacing:2.5px;text-shadow:0 0 6px #55c9ff80;border:4px solid #163240;text-align:center}
+.buttons{align-items:stretch;gap:9px}.buttons button{flex:1;box-shadow:0 3px 0 #c1d1ce;border-color:#c4d4cf;background:#f5f9f8;padding:7px 2px 6px;font-size:16px}
+.buttons button:hover{background:#e0f5ee}.buttons button:active{box-shadow:none;transform:translateY(3px)}
+.buttons small{display:block;color:#577479;font:12px var(--mono)}
+.swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.swatches button{padding:5px;border:none;border-radius:7px;min-height:34px;background:#f0f4f3;display:grid;place-items:center}
+.swatches button:before{display:block;content:"";background:var(--swatch);width:19px;height:19px;box-shadow:inset 0 0 0 1px #183c4e2e;border-radius:50%}
+.swatches button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #006f62;background:#d6efe8}
+.tip{font-size:12px;color:var(--muted)}label{font-size:14px;font-weight:600}output{font-size:14px;font-weight:bold;color:var(--green)}
+input[type=range]{margin:3px 0 0;accent-color:var(--green);width:100%;cursor:pointer;display:block;height:18px}
+.short{gap:6px}.short button{min-height:31px;padding:4px 9px;font-size:13px}
+.bottom{margin-top:16px;align-items:stretch}.bottom section{display:flex;flex-direction:column}
+.tabs{gap:7px;margin:17px 0 0}.tabs button{padding:8px 2px;flex:1;font:600 16px var(--mono);border-radius:8px;white-space:nowrap;background:#f6f9f8}
+.tabs button[aria-pressed=true]{background:#e5f6ef;color:#025648;border-color:#077a6b;border-width:1px;box-shadow:inset 0 0 0 1px #077a6b}
+.tabs span{color:#657b80;display:block;font:600 12px/1.6 "Noto Sans KR",sans-serif}
+#wave{display:block;width:100%;background:#10232c;border-radius:10px;margin:11px 0 10px}
+.legend{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:13px;gap:3px 10px;color:#526b72}
+.foot{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+#graph{display:block;width:100%;margin-top:6px}.presets{flex-wrap:wrap;gap:5px;margin:7px 0 10px}
+.presets button{padding:4px 1px;min-height:35px;flex:1;font:600 14px var(--mono)}
+#compare{font-size:14px;background:#ecf8f4;color:#154e46;border-radius:9px;padding:11px 13px;margin-top:auto}
+#scopeHint{margin-top:10px}
+details{margin-top:16px;padding-block:16px}summary{cursor:pointer;font-weight:700;font-size:16px}table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0}td,th{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+th{background:#edf4f1}footer{font-size:13px;text-align:center;color:var(--muted);margin:19px 0 3px}
+@media(max-width:970px){.top,.bottom{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}main{padding:18px}section,details{padding:19px}.stats b{font-size:21px}.stats>div+div{padding-left:12px}.stats{gap:10px}.tabs button{font-size:14px}.stage{margin-top:28px}.tools{gap:5px}h1{font-size:25px}.logo{display:none}}
+@media(max-width:790px){main{padding:15px 12px}.top,.bottom{grid-template-columns:1fr;gap:12px}header{align-items:start;flex-direction:column;margin-bottom:12px;gap:14px}.tools{width:100%;gap:8px}select{flex:1}section,details{padding:17px 16px;border-radius:14px}.stage{padding:13px 8px;margin:16px 0 9px}.stats{padding-top:11px}.stats b{font-size:clamp(16px,4.8vw,23px)}.notes{padding:10px 0 12px}.console{gap:13px}.bottom,details{margin-top:12px}h1{font-size:24px}h2{font-size:17px}.caption,.tag,.stats span,.notes{font-size:12px!important}.logo{display:grid;width:40px;height:40px}.brand{gap:10px}.tabs{gap:4px}.tabs button{font-size:clamp(12px,3.4vw,16px)}td,th{padding:7px 4px;font-size:13px}.short button{padding:4px 7px}.group button{padding-inline:8px}.lcd{font-size:19px}.tip{font-size:12px}.stats>div+div{padding-left:8px}}
+@media(max-width:385px){.logo{display:none}.short button{padding:4px 6px}.short{gap:3px}.lcd{font-size:17px;letter-spacing:1.5px}.caption,.stats{gap:6px}.tools button{padding-inline:10px}.tag{font-size:10px!important}h1+p{font-size:13px}.swatches{gap:4px}}
+</style></head>
+<body><main>
+<header><div class="brand"><div class="logo" aria-hidden="true"></div><div><h1><span>TX1826</span> LED 패널 실험실</h1><p>ESP32 병렬 출력 · 오프라인 시뮬레이터</p></div></div>
+<div class="tools"><select id="scene" aria-label="실험 장면 선택">
+<option value="film">시연 영상 · 청록 2.3%</option>
+<option value="red">신호 분석 · 빨강 2.3%</option>
+<option value="zero">파랑 실측 · 게인 0</option>
+<option value="max">파랑 실측 · 게인 127</option>
+<option value="dark">파랑 실험 · 계조 0</option>
+<option value="edit" disabled>직접 조절 중</option></select><button id="reset">처음으로</button></div></header>
+
+<div class="top">
+<section class="dark">
+<div class="row"><div class="lamp" id="lamp"><i></i><span id="state" role="status"></span></div><div class="group" aria-label="병렬 출력 수"><button id="one">1레인</button><button id="eight">8레인</button></div></div>
+<div class="stage"><canvas id="matrix" width="1600" height="320" role="img" aria-label="LED 점등 모형"></canvas></div>
+<div class="caption"><strong id="count"></strong><span>가로 한 줄이 데이터선 한 개</span></div>
+<p class="notes">40개씩 묶어 펼쳐 그렸습니다. 화면 밝기는 낮은 계조도 구분할 수 있도록 보정했습니다.</p>
+<div class="stats"><div><span>계조 / 65,535</span><b id="gray"></b></div><div><span>게인 / 127</span><b id="gainOut"></b></div><div><span>데이터 시간</span><b id="burst"></b></div></div>
+</section>
+<section class="console">
+<div class="row"><h2>제어기</h2><span class="tip">앞면 버튼을 눌러 보세요</span></div>
+<div class="lcd" id="lcd" aria-label="모의 LCD"></div>
+<div class="buttons"><button id="levelBtn">밝기<small>GPIO 4</small></button><button id="colorBtn">색상<small>GPIO 16</small></button><button id="power">점등<small>GPIO 17</small></button></div>
+<div id="swatches" class="swatches" role="group" aria-label="색 바로 선택"></div>
+<div><div class="row"><label for="level">밝기 단계</label><output id="percent" for="level"></output></div><input id="level" type="range" min="0" max="9" step="1"></div>
+<div><div class="row"><label for="gain">전류 게인 <span class="tip">세 채널 연동</span></label><output id="current" for="gain"></output></div><input id="gain" type="range" min="0" max="127" step="1"></div>
+</section></div>
+
+<div class="bottom">
+<section>
+<div class="row"><h2>한 픽셀의 전송 순서</h2><span class="tag" style="color:#477174">MSB FIRST</span></div>
+<p>필드를 선택하면 그 값의 비트와 펄스 폭을 볼 수 있습니다.</p>
+<div class="tabs" role="group" aria-label="파형으로 볼 필드">
+<button id="ch0"><span>B · 16비트</span><b></b></button>
+<button id="ch1"><span>R · 16비트</span><b></b></button>
+<button id="ch2"><span>G · 16비트</span><b></b></button>
+<button id="ch3"><span>게인 · 21비트</span><b></b></button></div>
+<svg id="wave" role="img" aria-label="선택 필드의 논리 파형"></svg>
+<div class="legend"><span>0 &nbsp; HIGH 240 ns · LOW 480 ns</span><span>1 &nbsp; HIGH 480 ns · LOW 240 ns</span></div>
+<p id="scopeHint"></p>
+<p class="foot">실측 시간으로 그린 모식도입니다. 레인마다 40 × 48 + 21 = 1,941비트를 실어 보냅니다. 레인을 늘려도 동시에 전송하므로 데이터 시간은 같습니다. 리셋 대기와 연산 시간은 제외했습니다.</p>
+</section>
+<section>
+<div class="row"><h2>게인 0에서도 켜질까?</h2><div class="short"><button id="zeroGain" class="primary">게인 0</button><button id="zeroGray">계조 0</button></div></div>
+<p>파랑 40개 · 한 레인 · 계조 65,535에서 잰 전원 전체 전류</p>
+<svg id="graph" viewBox="0 0 400 154" role="img" aria-label="게인 0부터 127까지 총전류 90, 122, 154, 219, 284, 345 밀리암페어"></svg>
+<div class="presets" id="presets" role="group" aria-label="파랑 실측 게인 선택"></div>
+<p id="compare" aria-live="polite"></p>
+</section>
+</div>
+<details><summary>신호 연결과 표시값을 읽는 법</summary>
+<table><thead><tr><th>대상</th><th>ESP32 GPIO</th><th>역할</th></tr></thead><tbody>
+<tr><td>패널 데이터</td><td>25, 26, 27, 32, 13, 18, 19, 23</td><td>현재 스케치의 첫 8개 출력 순서</td></tr>
+<tr><td>LCD1602</td><td>21 / 22</td><td>I²C의 SDA / SCL</td></tr>
+<tr><td>버튼</td><td>4 / 16 / 17</td><td>밝기 / 색상 / 점등</td></tr>
+</tbody></table>
+<p>실물의 동작을 설명하는 모형입니다. 첫 장면은 시연 영상의 청록색, 계조 1,536, 게인 9를 옮겼습니다. 전원을 막 켠 상태와는 다릅니다. 밝기는 10단계, 색상은 7가지입니다. 점등 버튼으로 끄면 현재 단계와 색을 기억합니다. 꺼진 동안 색상이나 밝기를 바꾸면 새 값으로 돌아옵니다.</p>
+<p class="foot">LCD의 mA는 게인 × 6.5 ÷ 127로 환산한 채널당 설정값입니다. 아래 실험은 파랑 단일 채널의 측정 기록입니다. 공급 전류에서 소등 기준 73 mA를 빼고 40으로 나누면 픽셀 한 개의 기여분을 구할 수 있습니다. 화면에서는 색과 게인을 묶어 조절하며, 실물과 통신하지 않습니다.</p>
+</details>
+<footer>TX1826TXX3H6-FXX &nbsp; · &nbsp; 측정 2026.09.11 &nbsp; · &nbsp; ESP32 I²S / DMA</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const levels=[0,66,655,1536,3277,8191,16384,32768,49151,65535];
+const colors=['빨강','초록','파랑','흰색','청록','자홍','노랑'];
+const masks=['R','G','B','RGB','GB','RB','RG'];
+const palette=['#ff464e','#32ee86','#428fff','#f3f8ff','#30e9ff','#f876ff','#ffda42'];
+const samples=[[0,90],[16,122],[32,154],[64,219],[96,284],[127,345]];
+let level,color,off,gain,lanes,field;
+const press=(el,on)=>el.setAttribute('aria-pressed',String(on));
+const text=(id,val)=>{$(id).textContent=val};
+const hex=(n,len=4)=>'0x'+n.toString(16).toUpperCase().padStart(len,'0');
+const pixel=()=>off?0:levels[level];
+function preset(key){
+ off=false;level=3;color=4;gain=9;lanes=8;field=0;
+ if(key==='red'){color=0;gain=0;field=1;lanes=1}
+ if(['zero','max','dark'].includes(key)){
+   color=2;lanes=1;gain=key==='max'?127:0;level=key==='dark'?0:9;
+ }
+ $('scene').value=key;render()
+}
+function edit(){ $('scene').value='edit';render() }
+function pickColor(i){color=i;off=false;field=[...'BRG'].findIndex(c=>masks[color].includes(c));edit()}
+function choosePoint(g){
+ preset(g===127?'max':'zero');
+ if(g!==0&&g!==127){gain=g;edit()}
+}
+colors.forEach((name,i)=>{
+ const btn=document.createElement('button');btn.style.setProperty('--swatch',palette[i]);btn.setAttribute('aria-label',name);btn.title=name;
+ btn.onclick=()=>pickColor(i); $('swatches').append(btn)
+});
+samples.forEach(([g,m])=>{
+ const b=document.createElement('button');b.textContent=g;b.title='게인 '+g+' · '+m+' mA';b.setAttribute('aria-label',b.title);
+ b.onclick=()=>choosePoint(g);$('presets').append(b)
+});
+$('scene').onchange=e=>preset(e.target.value);
+$('reset').onclick=()=>preset('film');
+$('levelBtn').onclick=()=>{level=(level+1)%10;off=false;edit()};
+$('colorBtn').onclick=()=>pickColor((color+1)%7);
+$('power').onclick=()=>{off=!off;edit()};
+$('level').oninput=e=>{level=+e.target.value;off=false;edit()};
+$('gain').oninput=e=>{gain=+e.target.value;edit()};
+$('one').onclick=()=>{lanes=1;edit()};
+$('eight').onclick=()=>{lanes=8;edit()};
+$('zeroGain').onclick=()=>preset('zero');
+$('zeroGray').onclick=()=>preset('dark');
+for(let i=0;i<4;i++)$('ch'+i).onclick=()=>{field=i;drawSignal()};
+function drawMatrix(){
+ const cv=$('matrix'),ctx=cv.getContext('2d'),v=pixel(),tone=palette[color];
+ cv.setAttribute('aria-label',v?colors[color]+' '+lanes*40+'개 점등':'소등');
+ ctx.clearRect(0,0,1600,320);
+ const intensity=Math.pow((v/65535)*((.423+.05033*gain)/6.815),.28);
+ const glow=ctx.createRadialGradient(0,0,4,0,0,36);
+ glow.addColorStop(0,tone+'df');glow.addColorStop(1,tone+'00');
+ for(let row=0;row<8;row++)for(let x=0;x<40;x++){
+  ctx.save();ctx.translate(x*40+20,row*40+20);
+  const lit=row<lanes&&v;
+  if(lit){ctx.fillStyle=glow;ctx.globalAlpha=.25+.7*intensity;ctx.fillRect(-36,-36,72,72)}
+  ctx.globalAlpha=lit?.4+.6*intensity:1;ctx.fillStyle=lit?tone:row<lanes?'#293a41':'#182930';
+  ctx.beginPath();ctx.roundRect(-11,-11,22,22,4);ctx.fill();
+  if(lit&&intensity>.36){ctx.fillStyle='#fff';ctx.globalAlpha=(intensity-.36)*.85;ctx.fillRect(-7,-7,14,14)}
+  ctx.restore()
+ }
+}
+function drawSignal(){
+ const words=[...'BRG'].map(ch=>masks[color].includes(ch)?pixel():0);
+ words.push((gain<<14)|(gain<<7)|gain);
+ words.forEach((val,i)=>{
+   const el=$('ch'+i);press(el,i===field);el.querySelector('b').textContent=hex(val,i===3?6:4)
+ });
+ const s=words[field].toString(2).padStart(field===3?21:16,'0');
+ const w=576/s.length,svg=$('wave');
+ let d='M 11 89 H 12',bg='';
+ for(let i=0;i<s.length;i++){
+   const x=12+w*i,b=Number(s[i]);
+   bg+='<path d="M'+x+' 8V104" stroke="#2b4851"/>';
+   bg+='<text x="'+(x+w/2)+'" y="32" fill="'+(b?'#7bffe3':'#b1c6cf')+'" text-anchor="middle" font-family="Consolas,monospace" font-size="21">'+b+'</text>';
+   d+=' V50 H'+(x+w*(1+b)/3)+' V89 H'+(x+w);
+ }
+ svg.setAttribute('viewBox','0 0 600 112');
+ svg.setAttribute('aria-label','전송 비트 '+s);
+ svg.innerHTML=bg+'<path d="M588 8V104" stroke="#2b4851"/><path d="'+d+'" stroke="#60ebd0" stroke-width="3.3" fill="none"/>';
+ text('scopeHint',field===3?'맨 끝에 한 번만 붙는 B · R · G 게인입니다. 각 7비트에 같은 코드 '+gain+'을 넣었습니다.':['파랑','빨강','초록'][field]+' 채널의 값은 '+words[field].toLocaleString('ko-KR')+'입니다. 각 비트는 720 ns이고, 이 16비트는 모두 11.52 µs가 걸립니다.')
+}
+function drawGraph(){
+ const active=lanes===1&&color===2;
+ const x=g=>36+g*338/127,y=m=>126-(m-73)*102/272;
+ const dots=samples.map(([g,m])=>[x(g),y(m)]);
+ let g='<g font-family="Consolas, monospace" font-size="13" fill="#55747b">';
+ for(let m of [73,200,300]){
+  g+='<text x="0" y="'+(y(m)+4)+'">'+m+'</text><path d="M34 '+y(m)+'H386" stroke="#d5e3e2" stroke-dasharray="4,4"/>';
+ }
+ g+='<text x="3" y="18">mA</text><text x="36" y="148">0</text><text x="350" y="148">127</text><text x="190" y="148" font-family="sans-serif">게인</text>';
+ g+='<polyline points="'+dots.map(p=>p.join(',')).join(' ')+'" stroke="#08796d" stroke-width="2.6" fill="none"/>';
+ const match=active&&pixel()===65535&&samples.find(([a])=>a===gain);
+ dots.forEach(([cx,cy],i)=>{
+  const [code,m]=samples[i],sel=match&&gain===code;
+  press($('presets').children[i],!!sel);
+  if(sel)g+='<circle cx="'+cx+'" cy="'+cy+'" r="10" fill="#81e9d6"/>';
+  g+='<circle cx="'+cx+'" cy="'+cy+'" r="4.5" fill="#007666"/><text x="'+cx+'" y="'+(cy-12)+'" fill="#064d49" text-anchor="middle" font-size="15" font-weight="bold">'+m+'</text>'
+ });
+ $('graph').innerHTML=g+'</g>';
+ const message=match?'실측 '+match[1]+' mA · 픽셀당 '+((match[1]-73)/40).toFixed(3)+' mA. '+(gain===0?'게인 0에서도 소등 기준보다 17 mA 더 흐릅니다.':'소등 전류 73 mA를 뺀 뒤 40으로 나눈 값입니다.')
+  :active&&pixel()===0&&gain===0?'계조 0 · 소등 기준은 73 mA입니다. 게인 0에서 계조를 최대로 올리면 90 mA가 됩니다.'
+  :active&&pixel()===65535?'게인 '+gain+'은 여섯 측정점 사이에 있습니다. 근사식으로 계산하면 픽셀당 '+(.423+.05033*gain).toFixed(3)+' mA입니다.'
+  :'위 숫자를 누르면 파랑 한 레인으로 바뀝니다. 게인 0과 계조 0을 번갈아 눌러 패널과 전류를 비교해 보세요.';
+ text('compare',message)
+}
+function render(){
+ const v=pixel(),f=(v*100/65535).toFixed(1),ma=(gain*6.5/127).toFixed(2);
+ $('level').value=level;$('gain').value=gain;
+ text('gray',v.toLocaleString('ko-KR'));text('gainOut',gain);text('burst',((40*48+21)*.00072).toFixed(3)+' ms');
+ text('state',v?colors[color]+' 점등  ·  '+f+'%':off?'점등 버튼으로 끔':'소등  ·  계조 0');$('lamp').classList.toggle('off',!v);
+ text('count',lanes+'레인 × 40개  ·  '+(v?lanes*40:0)+'개 켜짐');
+ text('percent',(level+1)+' / 10  ·  '+(levels[level]*100/65535).toFixed(1)+'%');
+ text('current',gain+'  ·  '+ma+' mA');
+ text('lcd','SOLID '+(v?masks[color]:'-').padEnd(3)+' '+f.padStart(5)+'%\nG'+String(gain).padEnd(3)+' '+ma.padStart(5)+' mA  '+(v?'*':'-'));
+ $('power').title=off?'기억한 값으로 켜기':'소등하고 설정 기억하기';
+ $('level').setAttribute('aria-valuetext',$('percent').textContent);
+ $('gain').setAttribute('aria-valuetext',$('current').textContent);
+ press($('one'),lanes===1);press($('eight'),lanes===8);
+ [...$('swatches').children].forEach((btn,i)=>press(btn,i===color));
+ drawMatrix();drawSignal();drawGraph()
+}
+preset('film');
+</script></body></html>
