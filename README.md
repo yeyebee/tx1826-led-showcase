@@ -4,9 +4,19 @@
 
 **[제작기 읽기](blog-post.md)** · **[시뮬레이터 내려받기](https://github.com/yeyebee/tx1826-led-showcase/raw/refs/heads/main/docs/card.html)** · **[파형과 측정 기록](docs/measurements.md)**
 
-| 9월 9일 · 패널 한 줄 | 9월 11일 · ESP32와 LCD | 9월 14일 · 앞면 버튼 조작 |
+| 9월 8일 · 수신 카드로 점등 | 9월 11일 · ESP32와 LCD | 9월 14일 · 앞면 버튼 조작 |
 | :---: | :---: | :---: |
-| [![LED가 세로로 켜진 패널 근접 사진](docs/photos/line.jpg)](docs/photos/line.jpg) | [![청록색 여덟 줄과 ESP32 제어 보드, LCD](docs/photos/cyan.jpg)](docs/photos/cyan.jpg) | [![실제 제어기에서 색상 버튼을 눌러 패널의 색을 바꾸는 짧은 반복 영상](docs/photos/color-cycle.gif)](docs/photos/controller.jpg) |
+| [![수신 카드의 리본 케이블 아래, 켜진 점과 왼쪽의 꺼진 점을 가까이서 본 모습](docs/photos/pixel-detail.jpg)](docs/photos/pixel-detail.jpg) | [![청록색 여덟 줄과 ESP32 제어 보드, LCD](docs/photos/cyan.jpg)](docs/photos/cyan.jpg) | [![실제 제어기에서 색상 버튼을 눌러 패널의 색을 바꾸는 짧은 반복 영상](docs/photos/color-cycle.gif)](docs/photos/controller.jpg) |
+
+## PC에서 한 줄의 길이를 바꿔 보기
+
+초기 시험 콘솔에는 8개 레인에 각각 160픽셀을 보내는 설정이 남아 있다. 한 줄의 전송 길이를 40픽셀로 줄여도 LED 40개가 모두 색을 바꿨다. 이때 데이터 전송 시간은 계산상 5.545 ms에서 1.398 ms로 줄었다.
+
+| 초기 시험 콘솔 · 장치 연결 중 | TX1826 광원 제어 · 연결 전 설정 |
+| :---: | :---: |
+| [![여덟 레인, 160픽셀 설정과 오른쪽의 시리얼 응답](docs/console/evaluation.png)](docs/console/evaluation.png) | [![한 줄 40개 설정과 계조, 전류 게인, 측정 스윕을 나눠 놓은 한국어 콘솔](docs/console/led-control.png)](docs/console/led-control.png) |
+
+왼쪽 위의 `pixels`와 오른쪽 **패널 설정**의 **한 줄의 알 수**가 같은 항목이다. 사진을 누르면 원본 크기로 볼 수 있다. [배선 사진과 PC 측정 방법](docs/measurements.md#작업대와-pc-콘솔)
 
 ## 직접 눌러 보기
 
