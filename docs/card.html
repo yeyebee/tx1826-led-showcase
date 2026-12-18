@@ -65,11 +65,30 @@ th{background:#edf4f1}footer{font-size:13px;text-align:center;color:var(--muted)
 @media(max-width:970px){.top,.bottom{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}main{padding:18px}section,details{padding:19px}.stats b{font-size:21px}.stats>div+div{padding-left:12px}.stats{gap:10px}.tabs button{font-size:14px}.stage{margin-top:28px}.tools{gap:5px}h1{font-size:25px}.logo{display:none}}
 @media(max-width:790px){main{padding:15px 12px}.top,.bottom{grid-template-columns:1fr;gap:12px}header{align-items:start;flex-direction:column;margin-bottom:12px;gap:14px}.tools{width:100%;gap:8px}select{flex:1}section,details{padding:17px 16px;border-radius:14px}.stage{padding:13px 8px;margin:16px 0 9px}.stats{padding-top:11px}.stats b{font-size:clamp(16px,4.8vw,23px)}.notes{padding:10px 0 12px}.console{gap:13px}.bottom,details{margin-top:12px}h1{font-size:24px}h2{font-size:17px}.caption,.tag,.stats span,.notes{font-size:12px!important}.logo{display:grid;width:40px;height:40px}.brand{gap:10px}.tabs{gap:4px}.tabs button{font-size:clamp(12px,3.4vw,16px)}td,th{padding:7px 4px;font-size:13px}.short button{padding:4px 7px}.group button{padding-inline:8px}.lcd{font-size:19px}.tip{font-size:12px}.stats>div+div{padding-left:8px}}
 @media(max-width:385px){.logo{display:none}.short button{padding:4px 6px}.short{gap:3px}.lcd{font-size:17px;letter-spacing:1.5px}.caption,.stats{gap:6px}.tools button{padding-inline:10px}.tag{font-size:10px!important}h1+p{font-size:13px}.swatches{gap:4px}}
+[hidden]{display:none!important}
+#frontPanel,#pcPanel{display:grid;gap:13px}
+.bank{display:grid;gap:7px}
+.bank+.bank{border-top:1px solid var(--line);padding-top:10px}
+.bank h3 span{font-size:12px;font-weight:500;color:var(--muted)}
+.bank .row label{font-size:12px;color:#365459;display:flex;align-items:center;gap:4px}
+.bank input[type=checkbox]{accent-color:var(--green);margin:0;width:16px;height:16px}
+.channel{display:grid;grid-template-columns:16px minmax(50px,1fr) 76px;align-items:center;gap:10px}
+.channel b{color:var(--channel);font:700 17px var(--mono)}
+.channel input[type=range]{accent-color:var(--channel);margin:0;height:24px}
+.channel input[type=number]{color:var(--ink);border:1px solid #bfceca;background:#f6faf9;border-radius:6px;width:100%;padding:6px 3px;font:600 14px var(--mono);text-align:right}
+.try{background:#edf6f3;padding:12px;border-radius:10px}
+.try .short{margin-top:9px}.try button{flex:1;min-height:41px;font-size:13px;padding:4px}
+.try button span{display:block;color:var(--green);font-size:12px}
+#pulses{margin-top:auto;border-top:1px solid #2a424a;padding-top:12px}
+#pulses svg{display:block;width:100%;margin-top:5px}
+#pulses p{font-size:12px;margin-top:6px}
+@media(max-width:540px){.console .group button{padding-inline:7px;font-size:12px}.bank h3{font-size:14px}#pulses .caption{flex-wrap:wrap}.channel{gap:6px}}
 </style></head>
 <body><main>
 <header><div class="brand"><div class="logo" aria-hidden="true"></div><div><h1><span>TX1826</span> LED 패널 실험실</h1><p>ESP32 병렬 출력 · 오프라인 시뮬레이터</p></div></div>
 <div class="tools"><select id="scene" aria-label="실험 장면 선택">
 <option value="film">시연 영상 · 청록 2.3%</option>
+<option value="pc">PC 개별 제어 · 청록 50%</option>
 <option value="red">신호 분석 · 빨강 2.3%</option>
 <option value="zero">파랑 실측 · 게인 0</option>
 <option value="max">파랑 실측 · 게인 127</option>
@@ -83,14 +102,28 @@ th{background:#edf4f1}footer{font-size:13px;text-align:center;color:var(--muted)
 <div class="caption"><strong id="count"></strong><span>가로 한 줄이 데이터선 한 개</span></div>
 <p class="notes">40개씩 묶어 펼쳐 그렸습니다. 화면 밝기는 낮은 계조도 구분할 수 있도록 보정했습니다.</p>
 <div class="stats"><div><span>계조 / 65,535</span><b id="gray"></b></div><div><span>게인 / 127</span><b id="gainOut"></b></div><div><span>데이터 시간</span><b id="burst"></b></div></div>
+<div id="pulses" hidden>
+<div class="caption"><strong>LED 전류 · PWM 한 주기</strong><span>폭은 계조, 높이는 전류 게인</span></div>
+<svg id="duty" viewBox="0 0 540 130" role="img"></svg>
+<p>각 채널의 상대적인 변화를 보여 주는 모식도입니다. 게인 0에서도 남는 전류를 표현했으며, 실제 전류는 파랑 채널에서만 측정했습니다.</p>
+</div>
 </section>
 <section class="console">
-<div class="row"><h2>제어기</h2><span class="tip">앞면 버튼을 눌러 보세요</span></div>
+<div class="row"><h2>제어기</h2><div class="group" role="group" aria-label="조작 방식"><button id="frontMode">앞면 버튼</button><button id="pcMode">PC 개별 제어</button></div></div>
+<div id="frontPanel">
 <div class="lcd" id="lcd" aria-label="모의 LCD"></div>
 <div class="buttons"><button id="levelBtn">밝기<small>GPIO 4</small></button><button id="colorBtn">색상<small>GPIO 16</small></button><button id="power">점등<small>GPIO 17</small></button></div>
 <div id="swatches" class="swatches" role="group" aria-label="색 바로 선택"></div>
 <div><div class="row"><label for="level">밝기 단계</label><output id="percent" for="level"></output></div><input id="level" type="range" min="0" max="9" step="1"></div>
 <div><div class="row"><label for="gain">전류 게인 <span class="tip">세 채널 연동</span></label><output id="current" for="gain"></output></div><input id="gain" type="range" min="0" max="127" step="1"></div>
+</div>
+<div id="pcPanel" hidden>
+<div class="bank" id="greyBank"><div class="row"><h3>계조 <span>16비트 · 0~65,535</span></h3><label><input type="checkbox" id="greyLink">RGB 연동</label></div></div>
+<div class="bank" id="gainBank"><div class="row"><h3>전류 게인 <span>7비트 · 0~127</span></h3><label><input type="checkbox" id="gainLink">RGB 연동</label></div></div>
+<div class="try"><h3>청록에서 파랑만 줄여 보기</h3>
+<p class="tip">세 예시 모두 초록은 계조 50%, 게인 64로 유지합니다.</p>
+<div class="short"><button id="pcReset">청록 50%<span>기준값</span></button><button id="halfGrey">B 계조만<span>50% → 25%</span></button><button id="halfGain">B 게인만<span>64 → 32</span></button></div></div>
+</div>
 </section></div>
 
 <div class="bottom">
@@ -122,7 +155,8 @@ th{background:#edf4f1}footer{font-size:13px;text-align:center;color:var(--muted)
 <tr><td>버튼</td><td>4 / 16 / 17</td><td>밝기 / 색상 / 점등</td></tr>
 </tbody></table>
 <p>실물의 동작을 설명하는 모형입니다. 첫 장면은 시연 영상의 청록색, 계조 1,536, 게인 9를 옮겼습니다. 전원을 막 켠 상태와는 다릅니다. 밝기는 10단계, 색상은 7가지입니다. 점등 버튼으로 끄면 현재 단계와 색을 기억합니다. 꺼진 동안 색상이나 밝기를 바꾸면 새 값으로 돌아옵니다.</p>
-<p class="foot">LCD의 mA는 게인 × 6.5 ÷ 127로 환산한 채널당 설정값입니다. 아래 실험은 파랑 단일 채널의 측정 기록입니다. 공급 전류에서 소등 기준 73 mA를 빼고 40으로 나누면 픽셀 한 개의 기여분을 구할 수 있습니다. 화면에서는 색과 게인을 묶어 조절하며, 실물과 통신하지 않습니다.</p>
+<p class="foot">앞면 버튼과 PC 개별 제어는 각자 설정을 기억합니다. PC 화면에서 계조와 게인의 RGB 연동을 따로 선택할 수 있습니다. 연동을 켜면 다음에 바꾸는 값을 세 채널에 함께 적용합니다. 위쪽 PWM 그림은 LED의 전류를, 아래쪽 전송 파형은 패널에 보내는 디지털 신호를 나타냅니다. 실제 장치와 통신하거나 자동 스윕을 실행하지 않습니다.</p>
+<p class="foot">LCD의 mA는 게인 × 6.5 ÷ 127로 환산한 채널당 설정값입니다. 그래프는 파랑 단일 채널의 측정 기록입니다. 공급 전류에서 소등 기준 73 mA를 빼고 40으로 나누면 픽셀 한 개의 기여분을 구할 수 있습니다.</p>
 </details>
 <footer>TX1826TXX3H6-FXX &nbsp; · &nbsp; 측정 2026.09.11 &nbsp; · &nbsp; ESP32 I²S / DMA</footer>
 </main>
@@ -139,7 +173,76 @@ const press=(el,on)=>el.setAttribute('aria-pressed',String(on));
 const text=(id,val)=>{$(id).textContent=val};
 const hex=(n,len=4)=>'0x'+n.toString(16).toUpperCase().padStart(len,'0');
 const pixel=()=>off?0:levels[level];
+const channels=['R','G','B'];
+const pcDefault=()=>({grey:[0,32768,32768],gain:[32,64,64]});
+let pc=pcDefault(),pcMode=false;
+const modes=[{scene:'film',lanes:8},{scene:'pc',lanes:8}];
+function values(){
+ return pcMode?pc:{grey:channels.map(ch=>masks[color].includes(ch)?pixel():0),gain:[gain,gain,gain]}
+}
+function changeMode(usePC){
+ if(pcMode===usePC)return;
+ pcMode=usePC;field=0;
+ const mode=modes[Number(pcMode)];
+ lanes=mode.lanes;$('scene').value=mode.scene;render()
+}
+$('pcMode').onclick=()=>changeMode(true);
+$('frontMode').onclick=()=>changeMode(false);
+$('pcReset').onclick=()=>preset('pc');
+function blueExample(axis,value){
+ preset('pc');pc[axis][2]=value;
+ field=axis==='grey'?0:3;edit()
+}
+$('halfGrey').onclick=()=>blueExample('grey',16384);
+$('halfGain').onclick=()=>blueExample('gain',32);
+for(const [axis,limit,title] of [['grey',65535,'계조'],['gain',127,'전류 게인']]){
+ channels.forEach((ch,i)=>{
+  const row=document.createElement('div'),id=axis+ch;
+  row.className='channel';row.style.setProperty('--channel',['#cb3d42','#008762','#266bd5'][i]);
+  row.innerHTML='<b>'+ch+'</b>';
+  for(const type of ['range','number']){
+   const input=document.createElement('input');
+   Object.assign(input,{type,id:id+type,min:0,max:limit,step:1});
+   input.setAttribute('aria-label',ch+' '+title+(type==='range'?' 슬라이더':' 입력'));
+   const apply=()=>{
+    if(!Number.isFinite(input.valueAsNumber)){input.value=pc[axis][i];return}
+    const value=Math.min(limit,Math.max(0,Math.round(input.valueAsNumber)));
+    if($(axis+'Link').checked)pc[axis].fill(value);else pc[axis][i]=value;
+    field=axis==='gain'?3:[1,2,0][i];edit()
+   };
+   if(type==='number'){
+    input.onchange=apply;
+    input.onkeydown=e=>{if(e.key==='Enter')input.blur()};
+   }else input.oninput=apply;
+   row.append(input)
+  }
+  $(axis+'Bank').append(row)
+ })
+}
+function drawPC(){
+ const names=['빨강','초록','파랑'],inks=['#ff8584','#61e5a5','#7bb9ff'];
+ let svg='',desc=[];
+ channels.forEach((ch,i)=>{
+  for(const axis of ['grey','gain'])for(const type of ['range','number']){
+   $(axis+ch+type).value=pc[axis][i]
+  }
+  const duty=pc.grey[i]/65535,g=pc.gain[i],y=39+i*43,ink=inks[i];
+  const w=322*duty,h=5+26*g/127;
+  const details=(100*duty).toFixed(1)+'% · 게인 '+g;
+  desc.push(names[i]+' 계조 '+pc.grey[i]+', 게인 '+g);
+  svg+='<path stroke="#36535e" d="M30 '+y+'h322v-32H30Z" fill="#0c1e27"/>';
+  if(duty>0)svg+='<path d="M30 '+y+'v-'+h+'h'+w+'v'+h+'" stroke="'+ink+'" stroke-width="2" fill="'+ink+'" fill-opacity=".25"/>';
+  svg+='<g font-family="Consolas,monospace" font-size="21" fill="'+ink+'"><text x="2" y="'+(y-9)+'">'+ch+'</text><text x="538" text-anchor="end" font-size="18" y="'+(y-9)+'">'+details+'</text></g>'
+ });
+ $('duty').setAttribute('aria-label',desc.join(' / '));$('duty').innerHTML=svg
+}
 function preset(key){
+ if(key==='pc'){
+  pcMode=true;pc=pcDefault();field=0;lanes=8;
+  $('greyLink').checked=$('gainLink').checked=false;
+  $('scene').value='pc';render();return
+ }
+ pcMode=false;
  off=false;level=3;color=4;gain=9;lanes=8;field=0;
  if(key==='red'){color=0;gain=0;field=1;lanes=1}
  if(['zero','max','dark'].includes(key)){
@@ -162,7 +265,11 @@ samples.forEach(([g,m])=>{
  b.onclick=()=>choosePoint(g);$('presets').append(b)
 });
 $('scene').onchange=e=>preset(e.target.value);
-$('reset').onclick=()=>preset('film');
+$('reset').onclick=()=>{
+ pc=pcDefault();pcMode=false;modes[1]={scene:'pc',lanes:8};
+ $('greyLink').checked=$('gainLink').checked=false;
+ preset('film')
+};
 $('levelBtn').onclick=()=>{level=(level+1)%10;off=false;edit()};
 $('colorBtn').onclick=()=>pickColor((color+1)%7);
 $('power').onclick=()=>{off=!off;edit()};
@@ -174,10 +281,14 @@ $('zeroGain').onclick=()=>preset('zero');
 $('zeroGray').onclick=()=>preset('dark');
 for(let i=0;i<4;i++)$('ch'+i).onclick=()=>{field=i;drawSignal()};
 function drawMatrix(){
- const cv=$('matrix'),ctx=cv.getContext('2d'),v=pixel(),tone=palette[color];
- cv.setAttribute('aria-label',v?colors[color]+' '+lanes*40+'개 점등':'소등');
+ const cv=$('matrix'),ctx=cv.getContext('2d');
+ const data=values();
+ const light=data.grey.map((v,i)=>v/65535*(.423+.05033*data.gain[i])/6.815);
+ const v=Math.max(...light);
+ const tone=pcMode?'#'+light.map(p=>Math.round(255*Math.pow(p/(v||1),.55)).toString(16).padStart(2,'0')).join(''):palette[color];
+ cv.setAttribute('aria-label',v?(pcMode?'PC 개별 제어':colors[color])+' '+lanes*40+'개 점등':'소등');
  ctx.clearRect(0,0,1600,320);
- const intensity=Math.pow((v/65535)*((.423+.05033*gain)/6.815),.28);
+ const intensity=Math.pow(v,.28);
  const glow=ctx.createRadialGradient(0,0,4,0,0,36);
  glow.addColorStop(0,tone+'df');glow.addColorStop(1,tone+'00');
  for(let row=0;row<8;row++)for(let x=0;x<40;x++){
@@ -186,13 +297,13 @@ function drawMatrix(){
   if(lit){ctx.fillStyle=glow;ctx.globalAlpha=.25+.7*intensity;ctx.fillRect(-36,-36,72,72)}
   ctx.globalAlpha=lit?.4+.6*intensity:1;ctx.fillStyle=lit?tone:row<lanes?'#293a41':'#182930';
   ctx.beginPath();ctx.roundRect(-11,-11,22,22,4);ctx.fill();
-  if(lit&&intensity>.36){ctx.fillStyle='#fff';ctx.globalAlpha=(intensity-.36)*.85;ctx.fillRect(-7,-7,14,14)}
+  if(lit&&intensity>.36){ctx.fillStyle='#fff';ctx.globalAlpha=(intensity-.36)*(pcMode ? .35 : .85);ctx.fillRect(-7,-7,14,14)}
   ctx.restore()
  }
 }
 function drawSignal(){
- const words=[...'BRG'].map(ch=>masks[color].includes(ch)?pixel():0);
- words.push((gain<<14)|(gain<<7)|gain);
+ const {grey:[r,g,b],gain:[gr,gg,gb]}=values();
+ const words=[b,r,g,(gb<<14)|(gr<<7)|gg];
  words.forEach((val,i)=>{
    const el=$('ch'+i);press(el,i===field);el.querySelector('b').textContent=hex(val,i===3?6:4)
  });
@@ -208,10 +319,11 @@ function drawSignal(){
  svg.setAttribute('viewBox','0 0 600 112');
  svg.setAttribute('aria-label','전송 비트 '+s);
  svg.innerHTML=bg+'<path d="M588 8V104" stroke="#2b4851"/><path d="'+d+'" stroke="#60ebd0" stroke-width="3.3" fill="none"/>';
- text('scopeHint',field===3?'맨 끝에 한 번만 붙는 B · R · G 게인입니다. 각 7비트에 같은 코드 '+gain+'을 넣었습니다.':['파랑','빨강','초록'][field]+' 채널의 값은 '+words[field].toLocaleString('ko-KR')+'입니다. 각 비트는 720 ns이고, 이 16비트는 모두 11.52 µs가 걸립니다.')
+ text('scopeHint',field===3?'프레임 끝에 B '+gb+' · R '+gr+' · G '+gg+' 순으로 게인을 7비트씩 한 번 보냅니다.':['파랑','빨강','초록'][field]+' 채널의 값은 '+words[field].toLocaleString('ko-KR')+'입니다. 각 비트는 720 ns이고, 이 16비트는 모두 11.52 µs가 걸립니다.')
 }
 function drawGraph(){
- const active=lanes===1&&color===2;
+ const {grey:[r,green,blue],gain:[gr,gg,gain]}=values();
+ const active=lanes===1&&!r&&!green;
  const x=g=>36+g*338/127,y=m=>126-(m-73)*102/272;
  const dots=samples.map(([g,m])=>[x(g),y(m)]);
  let g='<g font-family="Consolas, monospace" font-size="13" fill="#55747b">';
@@ -220,7 +332,7 @@ function drawGraph(){
  }
  g+='<text x="3" y="18">mA</text><text x="36" y="148">0</text><text x="350" y="148">127</text><text x="190" y="148" font-family="sans-serif">게인</text>';
  g+='<polyline points="'+dots.map(p=>p.join(',')).join(' ')+'" stroke="#08796d" stroke-width="2.6" fill="none"/>';
- const match=active&&pixel()===65535&&samples.find(([a])=>a===gain);
+ const match=active&&blue===65535&&samples.find(([a])=>a===gain);
  dots.forEach(([cx,cy],i)=>{
   const [code,m]=samples[i],sel=match&&gain===code;
   press($('presets').children[i],!!sel);
@@ -229,16 +341,22 @@ function drawGraph(){
  });
  $('graph').innerHTML=g+'</g>';
  const message=match?'실측 '+match[1]+' mA · 픽셀당 '+((match[1]-73)/40).toFixed(3)+' mA. '+(gain===0?'게인 0에서도 소등 기준보다 17 mA 더 흐릅니다.':'소등 전류 73 mA를 뺀 뒤 40으로 나눈 값입니다.')
-  :active&&pixel()===0&&gain===0?'계조 0 · 소등 기준은 73 mA입니다. 게인 0에서 계조를 최대로 올리면 90 mA가 됩니다.'
-  :active&&pixel()===65535?'게인 '+gain+'은 여섯 측정점 사이에 있습니다. 근사식으로 계산하면 픽셀당 '+(.423+.05033*gain).toFixed(3)+' mA입니다.'
+  :active&&blue===0&&gr===0&&gg===0&&gain===0?'계조 0 · 소등 기준은 73 mA입니다. 게인 0에서 계조를 최대로 올리면 90 mA가 됩니다.'
+  :active&&blue===65535?'게인 '+gain+'은 여섯 측정점 사이에 있습니다. 근사식으로 계산하면 픽셀당 '+(.423+.05033*gain).toFixed(3)+' mA입니다.'
   :'위 숫자를 누르면 파랑 한 레인으로 바뀝니다. 게인 0과 계조 0을 번갈아 눌러 패널과 전류를 비교해 보세요.';
  text('compare',message)
 }
 function render(){
- const v=pixel(),f=(v*100/65535).toFixed(1),ma=(gain*6.5/127).toFixed(2);
+ modes[Number(pcMode)]={scene:$('scene').value,lanes};
+ press($('frontMode'),!pcMode);press($('pcMode'),pcMode);
+ $('frontPanel').hidden=document.querySelector('.stats').hidden=pcMode;
+ $('pcPanel').hidden=$('pulses').hidden=!pcMode;
+ if(pcMode)drawPC();
+ const v=Math.max(...values().grey),f=(v*100/65535).toFixed(1),ma=(gain*6.5/127).toFixed(2);
  $('level').value=level;$('gain').value=gain;
  text('gray',v.toLocaleString('ko-KR'));text('gainOut',gain);text('burst',((40*48+21)*.00072).toFixed(3)+' ms');
- text('state',v?colors[color]+' 점등  ·  '+f+'%':off?'점등 버튼으로 끔':'소등  ·  계조 0');$('lamp').classList.toggle('off',!v);
+ const name=pcMode?channels.filter((c,i)=>pc.grey[i]).join(' + ')+' 점등':colors[color]+' 점등  ·  '+f+'%';
+ text('state',v?name:!pcMode&&off?'점등 버튼으로 끔':'소등  ·  계조 0');$('lamp').classList.toggle('off',!v);
  text('count',lanes+'레인 × 40개  ·  '+(v?lanes*40:0)+'개 켜짐');
  text('percent',(level+1)+' / 10  ·  '+(levels[level]*100/65535).toFixed(1)+'%');
  text('current',gain+'  ·  '+ma+' mA');
